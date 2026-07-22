@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Oliver's Apps</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --p1:#ff5fa2; --p2:#ffd23f; --p3:#3fd0ff; --p4:#8a5cff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:"Comic Sans MS","Trebuchet MS",system-ui,sans-serif;
+    min-height:100vh;
+    color:#38314f;
+    text-align:center;
+    background:linear-gradient(120deg,var(--p4),var(--p1),var(--p2),var(--p3));
+    background-size:400% 400%;
+    animation:flow 16s ease infinite;
+    padding:24px 14px 50px;
+    overflow-x:hidden;
+  }
+  @keyframes flow{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+
+  h1{
+    font-size:clamp(1.9rem,8vw,2.8rem);
+    color:#fff;
+    text-shadow:3px 3px 0 rgba(0,0,0,0.15);
+    animation:pop 2.5s ease-in-out infinite;
+  }
+  @keyframes pop{0%,100%{transform:scale(1) rotate(-1deg);}50%{transform:scale(1.04) rotate(1deg);}}
+  h2{font-size:clamp(1.4rem,6vw,2rem); color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,0.15); margin:6px 0 16px;}
+  .sub{font-size:clamp(0.95rem,3.5vw,1.15rem); color:#fff; margin:4px 0 24px; text-shadow:1px 1px 0 rgba(0,0,0,0.12);}
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  .homebtn{
+    background:rgba(255,255,255,0.7); border:3px solid #fff; border-radius:999px; color:#38314f;
+    font-family:inherit; font-weight:bold; padding:8px 18px; font-size:0.9rem; cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,0.15); margin-bottom:14px; transition:transform .08s ease;
+  }
+  .homebtn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,0.15);}
+
+  .tiles{display:flex; flex-wrap:wrap; gap:26px; justify-content:center; max-width:480px; margin:0 auto;}
+  .tile{
+    display:flex; flex-direction:column; align-items:center; gap:8px; background:none; border:none; cursor:pointer;
+  }
+  .tile-icon{
+    width:100px; height:100px; border-radius:26px; display:flex; align-items:center; justify-content:center;
+    font-size:3rem; background:rgba(255,255,255,0.28); border:4px solid #fff;
+    box-shadow:0 6px 0 rgba(0,0,0,0.2); transition:transform 0.12s ease, background 0.12s ease;
+  }
+  .tile:active .tile-icon{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,0.2);}
+  .tile-label{font-size:1rem; font-weight:bold; color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,0.2);}
+
+  .panel{max-width:440px; margin:0 auto; background:rgba(255,255,255,0.4); border:3px solid #fff; border-radius:24px; padding:16px 16px 20px; backdrop-filter:blur(2px);}
+
+  button{font-family:inherit;}
+
+  .bigbtn{
+    font-size:1rem; padding:12px 20px; border-radius:18px; border:none; cursor:pointer; font-weight:bold; color:#38314f;
+    box-shadow:0 5px 0 rgba(0,0,0,0.2); transition:transform .08s ease;
+  }
+  .bigbtn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,0.2);}
+  .bigbtn.primary{background:#ff8fab; color:#fff;}
+  .bigbtn.secondary{background:#fff;}
+  .row{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px;}
+
+  /* ---- Music Maker ---- */
+  .keys{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:440px; margin:10px auto;}
+  .musickey{
+    width:52px; height:120px; border-radius:16px; border:3px solid #fff; cursor:pointer;
+    box-shadow:0 6px 0 rgba(0,0,0,0.2); transition:transform .08s ease; font-size:1.3rem; font-weight:bold;
+    color:#fff; text-shadow:1px 1px 0 rgba(0,0,0,0.2);
+  }
+  .musickey:active, .musickey.hit{transform:translateY(4px) scale(0.96); box-shadow:0 2px 0 rgba(0,0,0,0.2);}
+
+  /* ---- Type & Talk ---- */
+  #typeText{
+    width:100%; max-width:400px; min-height:110px; border-radius:16px; border:3px solid #fff;
+    padding:12px; font-family:inherit; font-size:1rem; resize:vertical; box-shadow:0 4px 0 rgba(0,0,0,0.1);
+  }
+  .pickbtn{
+    background:rgba(255,255,255,0.75); border:3px solid #fff; border-radius:16px;
+    padding:8px 14px; font-size:0.85rem; font-weight:bold; color:#38314f; cursor:pointer;
+    box-shadow:0 4px 0 rgba(0,0,0,0.15); transition:transform .08s ease;
+  }
+  .pickbtn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,0.15);}
+  .pickbtn.selected{background:#fff; outline:3px solid #ffb703; box-shadow:0 4px 0 #d99400;}
+
+  /* ---- Calendar ---- */
+  .cal-header{display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:14px;}
+  .cal-header button{background:rgba(255,255,255,0.7); border:3px solid #fff; border-radius:999px; width:38px; height:38px; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,0.15);}
+  .cal-header button:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,0.15);}
+  #monthLabel{color:#fff; font-weight:bold; font-size:1.1rem; text-shadow:1px 1px 0 rgba(0,0,0,0.15); min-width:160px;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; max-width:360px; margin:0 auto;}
+  .cal-daylabel{font-weight:bold; font-size:0.8rem; color:#fff; text-align:center; padding:4px 0; opacity:0.9;}
+  .cal-day{
+    aspect-ratio:1; border-radius:12px; background:rgba(255,255,255,0.65); border:2px solid #fff;
+    font-weight:bold; font-family:inherit; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,0.12); position:relative;
+  }
+  .cal-day:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,0.12);}
+  .cal-day.today{background:#fff; outline:3px solid #ffb703;}
+  .cal-day.selected{outline:3px solid #3fd0ff;}
+  .cal-day.has-note::after{content:""; position:absolute; bottom:4px; left:50%; transform:translateX(-50%); width:6px; height:6px; border-radius:50%; background:#ff5fa2;}
+  .cal-empty{visibility:hidden;}
+  .note-box{max-width:360px; margin:14px auto 0; background:rgba(255,255,255,0.5); border:3px solid #fff; border-radius:16px; padding:10px 14px;}
+  #noteDateLabel{font-weight:bold; margin-bottom:6px; color:#38314f;}
+  #noteText{width:100%; min-height:60px; border-radius:10px; border:2px solid #fff; padding:8px; font-family:inherit; resize:vertical;}
+
+  .shake{animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+
+  .toast{
+    position:fixed; top:16px; left:50%; transform:translate(-50%,-60px);
+    background:#fff; border:3px solid #ffb703; border-radius:999px; padding:8px 20px;
+    font-weight:bold; box-shadow:0 4px 0 rgba(0,0,0,0.15); transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+    z-index:10;
+  }
+  .toast.show{transform:translate(-50%,0);}
+
+  footer{margin-top:22px; font-size:0.8rem; color:#fff; opacity:0.85; text-shadow:1px 1px 0 rgba(0,0,0,0.1);}
+</style>
+</head>
+<body>
+
+  <!-- ==== HOME ==== -->
+  <div class="screen active" id="home">
+    <h1>🎮 Oliver's Apps</h1>
+    <p class="sub">Pick a tool!</p>
+    <div class="tiles">
+      <button class="tile" data-target="music">
+        <div class="tile-icon">🎵</div>
+        <div class="tile-label">Music Maker</div>
+      </button>
+      <button class="tile" data-target="talk">
+        <div class="tile-icon">🗣️</div>
+        <div class="tile-label">Type &amp; Talk</div>
+      </button>
+      <button class="tile" data-target="calendar">
+        <div class="tile-icon">📅</div>
+        <div class="tile-label">Calendar</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==== MUSIC MAKER ==== -->
+  <div class="screen" id="music">
+    <button class="homebtn">🏠 Home</button>
+    <h2>🎵 Music Maker</h2>
+    <div class="keys" id="keys"></div>
+    <div class="row">
+      <button class="bigbtn secondary" id="recordBtn">🔴 Record</button>
+      <button class="bigbtn secondary" id="playBtn">▶️ Play</button>
+      <button class="bigbtn secondary" id="clearSeqBtn">🗑️ Clear</button>
+    </div>
+  </div>
+
+  <!-- ==== TYPE & TALK ==== -->
+  <div class="screen" id="talk">
+    <button class="homebtn">🏠 Home</button>
+    <h2>🗣️ Type &amp; Talk</h2>
+    <textarea id="typeText" placeholder="Type something fun..."></textarea>
+    <div class="row">
+      <button class="pickbtn selected" data-voice="normal">🙂 Normal</button>
+      <button class="pickbtn" data-voice="robot">🤖 Robot</button>
+      <button class="pickbtn" data-voice="chipmunk">🐿️ Chipmunk</button>
+    </div>
+    <div class="row">
+      <button class="bigbtn primary" id="speakBtn">🔊 Read it out loud!</button>
+      <button class="bigbtn secondary" id="clearTextBtn">🗑️ Clear</button>
+    </div>
+  </div>
+
+  <!-- ==== CALENDAR ==== -->
+  <div class="screen" id="calendar">
+    <button class="homebtn">🏠 Home</button>
+    <h2>📅 Calendar</h2>
+    <div class="cal-header">
+      <button id="prevMonth">◀</button>
+      <div id="monthLabel">Month Year</div>
+      <button id="nextMonth">▶</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="note-box" id="noteBox" style="display:none;">
+      <div id="noteDateLabel"></div>
+      <textarea id="noteText" placeholder="Add a note for this day..."></textarea>
+    </div>
+  </div>
+
+  <footer>Made for Oliver 🎮</footer>
+  <div class="toast" id="toast"></div>
+
+<script>
+// ---------- navigation ----------
+function showScreen(id){
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+document.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => showScreen(t.dataset.target)));
+document.querySelectorAll(".homebtn").forEach(b => b.addEventListener("click", () => showScreen("home")));
+
+function showToast(msg){
+  const toastEl = document.getElementById("toast");
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1600);
+}
+
+// ---------- shared audio ----------
+let audioCtx;
+function ctx(){
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freq){
+  const c = ctx();
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, c.currentTime);
+  gain.gain.linearRampToValueAtTime(0.22, c.currentTime + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.4);
+  osc.connect(gain).connect(c.destination);
+  osc.start();
+  osc.stop(c.currentTime + 0.42);
+}
+
+// ---------- Music Maker ----------
+const NOTES = [
+  { label:"C", freq:261.63, color:"#ff5fa2" },
+  { label:"D", freq:293.66, color:"#ffd23f" },
+  { label:"E", freq:329.63, color:"#3fd0ff" },
+  { label:"F", freq:349.23, color:"#8a5cff" },
+  { label:"G", freq:392.00, color:"#38d9c4" },
+  { label:"A", freq:440.00, color:"#ff8fab" },
+  { label:"B", freq:493.88, color:"#ffb703" },
+  { label:"C", freq:523.25, color:"#ff5c8a" },
+];
+let recording = false, sequence = [], recStart = 0;
+const keysEl = document.getElementById("keys");
+const recordBtn = document.getElementById("recordBtn");
+
+function buildKeys(){
+  keysEl.innerHTML = "";
+  NOTES.forEach(n => {
+    const btn = document.createElement("button");
+    btn.className = "musickey";
+    btn.style.background = n.color;
+    btn.textContent = n.label;
+    btn.addEventListener("click", () => hitKey(n, btn));
+    keysEl.appendChild(btn);
+  });
+}
+function hitKey(n, btn){
+  playTone(n.freq);
+  btn.classList.add("hit");
+  setTimeout(() => btn.classList.remove("hit"), 150);
+  if (recording) sequence.push({ freq:n.freq, t:performance.now() - recStart });
+}
+recordBtn.addEventListener("click", () => {
+  recording = !recording;
+  if (recording){
+    sequence = [];
+    recStart = performance.now();
+    recordBtn.textContent = "⏹ Stop";
+  } else {
+    recordBtn.textContent = "🔴 Record";
+  }
+});
+document.getElementById("playBtn").addEventListener("click", () => {
+  if (!sequence.length){ showToast("Record something first!"); return; }
+  sequence.forEach(item => setTimeout(() => playTone(item.freq), item.t));
+});
+document.getElementById("clearSeqBtn").addEventListener("click", () => { sequence = []; });
+
+// ---------- Type & Talk ----------
+let voiceStyle = "normal";
+document.querySelectorAll("#talk .pickbtn").forEach(b => {
+  b.addEventListener("click", () => {
+    voiceStyle = b.dataset.voice;
+    document.querySelectorAll("#talk .pickbtn").forEach(x => x.classList.toggle("selected", x === b));
+  });
+});
+document.getElementById("speakBtn").addEventListener("click", () => {
+  const typeTextEl = document.getElementById("typeText");
+  const text = typeTextEl.value.trim();
+  if (!text){
+    typeTextEl.classList.add("shake");
+    setTimeout(() => typeTextEl.classList.remove("shake"), 300);
+    showToast("Type something first!");
+    return;
+  }
+  if (!("speechSynthesis" in window)){
+    showToast("This browser can't read aloud.");
+    return;
+  }
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  if (voiceStyle === "robot"){ utter.pitch = 0.1; utter.rate = 0.75; }
+  else if (voiceStyle === "chipmunk"){ utter.pitch = 2; utter.rate = 1.35; }
+  else { utter.pitch = 1; utter.rate = 1; }
+  speechSynthesis.speak(utter);
+});
+document.getElementById("clearTextBtn").addEventListener("click", () => {
+  document.getElementById("typeText").value = "";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+});
+
+// ---------- Calendar ----------
+let calDate = new Date();
+let selectedDate = null;
+const calGridEl = document.getElementById("calGrid");
+const monthLabelEl = document.getElementById("monthLabel");
+const noteBoxEl = document.getElementById("noteBox");
+const noteDateLabelEl = document.getElementById("noteDateLabel");
+const noteTextEl = document.getElementById("noteText");
+
+function pad(n){ return String(n).padStart(2, "0"); }
+function noteKey(y, m, d){ return `oliverapps_note_${y}-${pad(m + 1)}-${pad(d)}`; }
+
+function renderCalendar(){
+  monthLabelEl.textContent = calDate.toLocaleString("default", { month:"long", year:"numeric" });
+  calGridEl.innerHTML = "";
+  ["S","M","T","W","T","F","S"].forEach(l => {
+    const el = document.createElement("div");
+    el.className = "cal-daylabel";
+    el.textContent = l;
+    calGridEl.appendChild(el);
+  });
+  const y = calDate.getFullYear(), m = calDate.getMonth();
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const today = new Date();
+  for (let i = 0; i < firstDay; i++){
+    const el = document.createElement("div");
+    el.className = "cal-empty";
+    calGridEl.appendChild(el);
+  }
+  for (let d = 1; d <= daysInMonth; d++){
+    const btn = document.createElement("button");
+    btn.className = "cal-day";
+    if (y === today.getFullYear() && m === today.getMonth() && d === today.getDate()) btn.classList.add("today");
+    if (localStorage.getItem(noteKey(y, m, d))) btn.classList.add("has-note");
+    if (selectedDate && selectedDate.y === y && selectedDate.m === m && selectedDate.d === d) btn.classList.add("selected");
+    btn.textContent = d;
+    btn.addEventListener("click", () => selectDay(y, m, d));
+    calGridEl.appendChild(btn);
+  }
+}
+function selectDay(y, m, d){
+  selectedDate = { y, m, d };
+  noteBoxEl.style.display = "block";
+  const dt = new Date(y, m, d);
+  noteDateLabelEl.textContent = dt.toLocaleDateString("default", { weekday:"long", month:"long", day:"numeric" });
+  noteTextEl.value = localStorage.getItem(noteKey(y, m, d)) || "";
+  renderCalendar();
+}
+noteTextEl.addEventListener("input", () => {
+  if (!selectedDate) return;
+  const k = noteKey(selectedDate.y, selectedDate.m, selectedDate.d);
+  if (noteTextEl.value.trim()) localStorage.setItem(k, noteTextEl.value);
+  else localStorage.removeItem(k);
+  renderCalendar();
+});
+document.getElementById("prevMonth").addEventListener("click", () => {
+  calDate.setMonth(calDate.getMonth() - 1);
+  selectedDate = null;
+  noteBoxEl.style.display = "none";
+  renderCalendar();
+});
+document.getElementById("nextMonth").addEventListener("click", () => {
+  calDate.setMonth(calDate.getMonth() + 1);
+  selectedDate = null;
+  noteBoxEl.style.display = "none";
+  renderCalendar();
+});
+
+buildKeys();
+renderCalendar();
+</script>
+</body>
+</html>

@@ -110,6 +110,7 @@
   .cal-empty{visibility:hidden;}
   .note-box{max-width:360px; margin:14px auto 0; background:rgba(255,255,255,0.5); border:3px solid #fff; border-radius:16px; padding:10px 14px;}
   #noteDateLabel{font-weight:bold; margin-bottom:6px; color:#38314f;}
+  #weeksAgoLabel{display:inline-block; font-size:0.8rem; font-weight:bold; color:#fff; background:#8a5cff; border-radius:999px; padding:3px 12px; margin-bottom:8px;}
   #noteText{width:100%; min-height:60px; border-radius:10px; border:2px solid #fff; padding:8px; font-family:inherit; resize:vertical;}
 
   .shake{animation:shake .3s;}
@@ -188,6 +189,7 @@
     <div class="cal-grid" id="calGrid"></div>
     <div class="note-box" id="noteBox" style="display:none;">
       <div id="noteDateLabel"></div>
+      <div id="weeksAgoLabel"></div>
       <textarea id="noteText" placeholder="Add a note for this day..."></textarea>
     </div>
   </div>
@@ -326,6 +328,26 @@ const noteTextEl = document.getElementById("noteText");
 function pad(n){ return String(n).padStart(2, "0"); }
 function noteKey(y, m, d){ return `oliverapps_note_${y}-${pad(m + 1)}-${pad(d)}`; }
 
+// How many weeks ago (or from now) a tapped date is.
+function daysBetween(a, b){
+  const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+  const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((utcB - utcA) / 86400000);
+}
+function weeksAgoText(y, m, d){
+  const diffDays = daysBetween(new Date(y, m, d), new Date()); // positive = date is in the past
+  if (diffDays === 0) return "Today! 🎉";
+  if (diffDays > 0){
+    const weeks = Math.floor(diffDays / 7);
+    if (weeks === 0) return diffDays === 1 ? "1 day ago" : diffDays + " days ago";
+    return weeks === 1 ? "1 week ago" : weeks + " weeks ago";
+  }
+  const daysAhead = -diffDays;
+  const weeksAhead = Math.floor(daysAhead / 7);
+  if (weeksAhead === 0) return daysAhead === 1 ? "In 1 day" : "In " + daysAhead + " days";
+  return weeksAhead === 1 ? "In 1 week" : "In " + weeksAhead + " weeks";
+}
+
 function renderCalendar(){
   monthLabelEl.textContent = calDate.toLocaleString("default", { month:"long", year:"numeric" });
   calGridEl.innerHTML = "";
@@ -360,6 +382,7 @@ function selectDay(y, m, d){
   noteBoxEl.style.display = "block";
   const dt = new Date(y, m, d);
   noteDateLabelEl.textContent = dt.toLocaleDateString("default", { weekday:"long", month:"long", day:"numeric" });
+  document.getElementById("weeksAgoLabel").textContent = weeksAgoText(y, m, d);
   noteTextEl.value = localStorage.getItem(noteKey(y, m, d)) || "";
   renderCalendar();
 }

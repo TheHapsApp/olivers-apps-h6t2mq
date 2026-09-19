@@ -92,6 +92,15 @@
   .pickbtn:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,0.15);}
   .pickbtn.selected{background:#fff; outline:3px solid #ffb703; box-shadow:0 4px 0 #d99400;}
 
+  /* ---- Sing It ---- */
+  .slider-row{
+    display:flex; align-items:center; gap:10px; max-width:360px; margin:14px auto 0;
+    background:rgba(255,255,255,0.4); border:3px solid #fff; border-radius:16px; padding:8px 14px;
+  }
+  .slider-row span:first-child{font-size:1.2rem;}
+  .slider-row input[type="range"]{flex:1; accent-color:#ff5fa2;}
+  .slider-row .sliderval{min-width:44px; font-weight:bold; font-size:0.85rem; color:#38314f;}
+
   /* ---- Calendar ---- */
   .cal-header{display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom:14px;}
   .cal-header button{background:rgba(255,255,255,0.7); border:3px solid #fff; border-radius:999px; width:38px; height:38px; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,0.15);}
@@ -146,6 +155,10 @@
         <div class="tile-icon">📅</div>
         <div class="tile-label">Calendar</div>
       </button>
+      <button class="tile" data-target="sing">
+        <div class="tile-icon">🎤</div>
+        <div class="tile-label">Sing It!</div>
+      </button>
     </div>
   </div>
 
@@ -174,6 +187,29 @@
     <div class="row">
       <button class="bigbtn primary" id="speakBtn">🔊 Read it out loud!</button>
       <button class="bigbtn secondary" id="clearTextBtn">🗑️ Clear</button>
+    </div>
+  </div>
+
+  <!-- ==== SING IT ==== -->
+  <div class="screen" id="sing">
+    <button class="homebtn">🏠 Home</button>
+    <h2>🎤 Sing It!</h2>
+    <textarea id="singText" placeholder="Type something to sing..."></textarea>
+    <div class="slider-row">
+      <span>🐢</span>
+      <input type="range" id="singSpeedSlider" min="0.5" max="2" step="0.1" value="1">
+      <span>🐇</span>
+      <span class="sliderval" id="singSpeedVal">1.0x</span>
+    </div>
+    <div class="slider-row">
+      <span>🐻</span>
+      <input type="range" id="singPitchSlider" min="0.4" max="2" step="0.1" value="1">
+      <span>🐭</span>
+      <span class="sliderval" id="singPitchVal">1.0</span>
+    </div>
+    <div class="row">
+      <button class="bigbtn primary" id="singBtn">🎤 Sing It!</button>
+      <button class="bigbtn secondary" id="clearSingBtn">🗑️ Clear</button>
     </div>
   </div>
 
@@ -313,6 +349,54 @@ document.getElementById("speakBtn").addEventListener("click", () => {
 });
 document.getElementById("clearTextBtn").addEventListener("click", () => {
   document.getElementById("typeText").value = "";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+});
+
+// ---------- Sing It ----------
+// A real singing voice isn't something the browser's speech engine can do,
+// so this fakes the "singing" feel by speaking one word at a time and
+// bouncing the pitch up and down through a little repeating melody pattern
+// around whatever base pitch the kid picked — back-to-back SpeechSynthesisUtterance
+// calls queue naturally in speechSynthesis, so no manual timing/gaps needed.
+const SING_MELODY = [0, 0.35, 0.6, 0.35, 0, -0.3, -0.1, 0.2];
+const singSpeedSlider = document.getElementById("singSpeedSlider");
+const singPitchSlider = document.getElementById("singPitchSlider");
+const singSpeedVal = document.getElementById("singSpeedVal");
+const singPitchVal = document.getElementById("singPitchVal");
+function updateSingLabels(){
+  singSpeedVal.textContent = parseFloat(singSpeedSlider.value).toFixed(1) + "x";
+  singPitchVal.textContent = parseFloat(singPitchSlider.value).toFixed(1);
+}
+singSpeedSlider.addEventListener("input", updateSingLabels);
+singPitchSlider.addEventListener("input", updateSingLabels);
+updateSingLabels();
+
+document.getElementById("singBtn").addEventListener("click", () => {
+  const singTextEl = document.getElementById("singText");
+  const text = singTextEl.value.trim();
+  if (!text){
+    singTextEl.classList.add("shake");
+    setTimeout(() => singTextEl.classList.remove("shake"), 300);
+    showToast("Type something first!");
+    return;
+  }
+  if (!("speechSynthesis" in window)){
+    showToast("This browser can't read aloud.");
+    return;
+  }
+  speechSynthesis.cancel();
+  const basePitch = parseFloat(singPitchSlider.value);
+  const rate = parseFloat(singSpeedSlider.value);
+  const words = text.split(/\s+/).filter(w => w.length);
+  words.forEach((word, i) => {
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.rate = rate;
+    utter.pitch = Math.max(0, Math.min(2, basePitch + SING_MELODY[i % SING_MELODY.length]));
+    speechSynthesis.speak(utter);
+  });
+});
+document.getElementById("clearSingBtn").addEventListener("click", () => {
+  document.getElementById("singText").value = "";
   if ("speechSynthesis" in window) speechSynthesis.cancel();
 });
 
